@@ -1,0 +1,1808 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071d38">
+<title>词语海战 Vocabulary Battleship</title>
+
+<style>
+:root {
+    --navy: #071d38;
+    --blue: #103c68;
+    --ocean: #075985;
+    --cyan: #38bdf8;
+    --light: #e0f2fe;
+    --yellow: #facc15;
+    --white: #fff;
+    --green: #22c55e;
+    --red: #ef4444;
+    --muted: #94a3b8;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: "Microsoft YaHei", "PingFang SC",
+                 "Noto Sans SC", Arial, sans-serif;
+    color: var(--white);
+    background:
+        radial-gradient(ellipse at 50% 110%, #075985 0%, transparent 55%),
+        linear-gradient(145deg, #061629, #102f53 60%, #071d38);
+    overflow-x: hidden;
+}
+
+button {
+    font-family: inherit;
+    touch-action: manipulation;
+}
+
+button:focus-visible {
+    outline: 3px solid var(--yellow);
+    outline-offset: 3px;
+}
+
+.container {
+    width: 100%;
+    max-width: 1050px;
+    min-height: 100vh;
+    margin: auto;
+    padding: 20px 18px 35px;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    gap: 10px;
+}
+
+.logo {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--cyan);
+    letter-spacing: 1px;
+}
+
+.header-label {
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.15);
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: #dbeafe;
+}
+
+.screen {
+    display: none;
+    width: 100%;
+    animation: appear .35s ease;
+}
+
+.screen.active {
+    display: block;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pop {
+    0% { transform: scale(.88); opacity: 0; }
+    70% { transform: scale(1.04); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+@keyframes pulse {
+    50% { box-shadow: 0 0 25px rgba(56,189,248,.5); }
+}
+
+.hero {
+    text-align: center;
+    padding: 18px 10px 25px;
+}
+
+.hero-icon {
+    font-size: 76px;
+    display: block;
+    margin-bottom: 15px;
+}
+
+.hero h1 {
+    font-size: clamp(33px, 7vw, 55px);
+    line-height: 1.25;
+    font-weight: 900;
+    text-shadow: 0 4px 15px rgba(0,0,0,.3);
+}
+
+.hero h1 span {
+    color: var(--yellow);
+}
+
+.subtitle {
+    margin-top: 12px;
+    color: #bae6fd;
+    font-size: 16px;
+    letter-spacing: 1px;
+}
+
+.total-pill {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 10px 23px;
+    border-radius: 30px;
+    background: var(--yellow);
+    color: var(--navy);
+    font-weight: 900;
+}
+
+.panel {
+    background: rgba(255,255,255,.96);
+    color: #17324f;
+    border-radius: 19px;
+    padding: 24px;
+    margin: 12px 0 22px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.2);
+}
+
+.panel h2 {
+    font-size: 20px;
+    color: #075985;
+    margin-bottom: 14px;
+}
+
+.panel p, .panel li {
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.panel ol {
+    padding-left: 22px;
+}
+
+.panel li {
+    margin-bottom: 4px;
+}
+
+.primary-btn, .secondary-btn, .correct-btn,
+.wrong-btn, .attack-btn {
+    border: none;
+    border-radius: 13px;
+    cursor: pointer;
+    font-weight: 900;
+    transition: .18s;
+}
+
+.primary-btn {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    margin: 15px auto;
+    padding: 17px 20px;
+    background: var(--yellow);
+    color: var(--navy);
+    font-size: 20px;
+    box-shadow: 0 5px 0 #b68b00;
+}
+
+.primary-btn:hover {
+    transform: translateY(-2px);
+}
+
+.primary-btn:active {
+    transform: translateY(3px);
+    box-shadow: none;
+}
+
+.secondary-btn {
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.35);
+    color: white;
+    padding: 12px 18px;
+    font-size: 14px;
+}
+
+.secondary-btn:hover {
+    background: rgba(255,255,255,.2);
+}
+
+.player-badges {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.player-badge {
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.18);
+    padding: 12px 19px;
+    border-radius: 14px;
+    font-weight: bold;
+}
+
+/* 通用游戏顶部 */
+
+.game-heading {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.game-heading h2 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.game-heading p {
+    color: #bae6fd;
+    font-size: 14px;
+}
+
+.turn-banner {
+    text-align: center;
+    padding: 13px;
+    border-radius: 13px;
+    background: rgba(56,189,248,.13);
+    border: 1px solid rgba(56,189,248,.35);
+    margin-bottom: 18px;
+    font-weight: bold;
+    color: #e0f2fe;
+}
+
+.scoreboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.score-card {
+    text-align: center;
+    padding: 14px 10px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.13);
+}
+
+.score-card.active-player {
+    border: 2px solid var(--yellow);
+    background: rgba(250,204,21,.12);
+}
+
+.score-name {
+    font-size: 13px;
+    color: #bae6fd;
+    margin-bottom: 6px;
+}
+
+.score-number {
+    font-size: 27px;
+    font-weight: 900;
+    color: var(--yellow);
+}
+
+.score-caption {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+/* 交接页面 */
+
+.pass-card {
+    text-align: center;
+    background: linear-gradient(145deg, #164e80, #0c2c50);
+    border: 1px solid rgba(125,211,252,.3);
+    padding: 35px 22px;
+    border-radius: 23px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.25);
+}
+
+.pass-icon {
+    font-size: 70px;
+    margin-bottom: 18px;
+}
+
+.pass-card h2 {
+    font-size: 30px;
+    color: var(--yellow);
+    margin-bottom: 12px;
+}
+
+.pass-card p {
+    color: #dbeafe;
+    line-height: 1.9;
+    font-size: 15px;
+    margin-bottom: 22px;
+}
+
+/* 词语题目 */
+
+.question-card {
+    background: linear-gradient(145deg, #ffffff, #e0f2fe);
+    color: var(--navy);
+    border-radius: 22px;
+    padding: 32px 20px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,.2);
+    animation: pop .35s ease;
+}
+
+.question-label {
+    font-size: 12px;
+    color: #0369a1;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.question-word {
+    font-size: clamp(42px, 9vw, 66px);
+    font-weight: 900;
+    margin: 20px 0;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.question-instruction {
+    color: #52677d;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.judge-text {
+    margin: 22px 0 12px;
+    text-align: center;
+    color: #bae6fd;
+    font-weight: bold;
+}
+
+.judge-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.correct-btn, .wrong-btn {
+    padding: 16px 10px;
+    font-size: 16px;
+    color: white;
+}
+
+.correct-btn {
+    background: #15803d;
+}
+
+.correct-btn:hover {
+    background: #16a34a;
+}
+
+.wrong-btn {
+    background: #b91c1c;
+}
+
+.wrong-btn:hover {
+    background: #dc2626;
+}
+
+.correct-btn:active, .wrong-btn:active {
+    transform: scale(.97);
+}
+
+/* 攻击棋盘 */
+
+.board-panel {
+    background: rgba(255,255,255,.97);
+    color: var(--navy);
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.2);
+}
+
+.board-title {
+    text-align: center;
+    font-size: 19px;
+    font-weight: 900;
+    margin-bottom: 7px;
+}
+
+.board-description {
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 17px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+    max-width: 470px;
+    margin: auto;
+}
+
+.board-cell {
+    aspect-ratio: 1;
+    border: 1px solid #93c5fd;
+    border-radius: 7px;
+    background: linear-gradient(145deg, #dff4ff, #a5dafa);
+    color: #075985;
+    font-weight: 900;
+    font-size: clamp(11px, 3vw, 16px);
+    cursor: pointer;
+    position: relative;
+    transition: .15s;
+    min-width: 0;
+}
+
+.board-cell:not(:disabled):hover {
+    background: #7dd3fc;
+    transform: scale(1.04);
+}
+
+.board-cell:disabled {
+    cursor: default;
+}
+
+.board-cell.hit {
+    background: #fecaca;
+    color: #991b1b;
+    border-color: #ef4444;
+}
+
+.board-cell.miss {
+    background: #dbeafe;
+    color: #475569;
+    border-color: #94a3b8;
+}
+
+.board-cell.hit::after {
+    content: "✕";
+    display: block;
+    font-size: 23px;
+    color: #dc2626;
+}
+
+.board-cell.miss::after {
+    content: "•";
+    display: block;
+    font-size: 28px;
+    color: #64748b;
+    line-height: .7;
+}
+
+.board-cell.hit, .board-cell.miss {
+    font-size: 0;
+}
+
+.coordinates {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 13px;
+}
+
+.legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: #475569;
+}
+
+.legend span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.legend-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.fleet-info {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 14px;
+    background: rgba(56,189,248,.1);
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+.feedback {
+    text-align: center;
+    margin: 17px 0;
+    min-height: 28px;
+    font-weight: bold;
+    color: #fde68a;
+    line-height: 1.7;
+}
+
+.history {
+    margin-top: 20px;
+    background: rgba(255,255,255,.07);
+    border-radius: 14px;
+    padding: 16px;
+}
+
+.history h3 {
+    font-size: 15px;
+    margin-bottom: 10px;
+    color: #bae6fd;
+}
+
+.history-list {
+    font-size: 12px;
+    line-height: 1.9;
+    color: #cbd5e1;
+    max-height: 110px;
+    overflow-y: auto;
+}
+
+.end-actions {
+    margin-top: 25px;
+    text-align: center;
+}
+
+/* 结束页面 */
+
+.result-card {
+    text-align: center;
+    padding: 45px 20px;
+    background: linear-gradient(145deg, #164e80, #0c2c50);
+    border: 1px solid rgba(250,204,21,.3);
+    border-radius: 22px;
+}
+
+.result-icon {
+    font-size: 90px;
+    margin-bottom: 15px;
+}
+
+.result-card h2 {
+    color: var(--yellow);
+    font-size: clamp(30px, 6vw, 44px);
+    margin-bottom: 15px;
+}
+
+.result-card p {
+    line-height: 1.9;
+    color: #dbeafe;
+    margin-bottom: 20px;
+}
+
+.result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin: 25px 0;
+    flex-wrap: wrap;
+}
+
+.result-stat strong {
+    display: block;
+    color: var(--yellow);
+    font-size: 28px;
+}
+
+.result-stat span {
+    color: #bae6fd;
+    font-size: 12px;
+}
+
+footer {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: auto;
+    padding-top: 30px;
+}
+
+/* 手机适配 */
+
+@media(max-width: 600px) {
+    .container {
+        padding: 15px 12px 25px;
+    }
+
+    header {
+        margin-bottom: 20px;
+    }
+
+    .logo {
+        font-size: 14px;
+    }
+
+    .hero-icon {
+        font-size: 60px;
+    }
+
+    .panel {
+        padding: 19px;
+    }
+
+    .panel p, .panel li {
+        font-size: 13px;
+    }
+
+    .score-number {
+        font-size: 23px;
+    }
+
+    .board-panel {
+        padding: 12px 8px;
+    }
+
+    .board {
+        gap: 4px;
+    }
+
+    .board-cell {
+        border-radius: 5px;
+    }
+
+    .judge-buttons {
+        gap: 8px;
+    }
+
+    .correct-btn, .wrong-btn {
+        font-size: 14px;
+        padding: 15px 5px;
+    }
+
+    .pass-card {
+        padding: 30px 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">⚓ VOCABULARY BATTLE</div>
+    <div class="header-label">UNIT 2 & UNIT 3</div>
+</header>
+
+<!-- =================================
+     开始页面
+================================= -->
+
+<section id="startScreen" class="screen active">
+
+    <div class="hero">
+        <span class="hero-icon">⚓🚢</span>
+
+        <h1>词语<span>海战</span></h1>
+
+        <div class="subtitle">
+            VOCABULARY BATTLESHIP
+        </div>
+
+        <div class="total-pill">
+            📚 27 个华文词语 · 1对1海战挑战
+        </div>
+
+        <div class="player-badges">
+            <div class="player-badge">🔵 学生 Student</div>
+            <div class="player-badge">🔴 老师 Teacher</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>🎮 游戏规则 Game Rules</h2>
+
+        <ol>
+            <li>学生和老师轮流攻击对方的战舰。</li>
+            <li>每回合先抽取一个中文词语。</li>
+            <li>当前玩家必须解释词语的意思或造句，由对方判断答案是否正确。</li>
+            <li>答对后，才能选择对方海域中的一个坐标进行攻击。</li>
+            <li>如果击中战舰，显示 HIT！如果没有击中，显示 MISS！</li>
+            <li>答错则失去本回合的攻击机会，轮到对方。</li>
+            <li>先击沉对方全部战舰的人获胜！</li>
+        </ol>
+    </div>
+
+    <div class="panel">
+        <h2>🚢 战舰配置 Ship Fleet</h2>
+        <p>
+            每位玩家拥有4艘战舰，随机隐藏在5 × 5海域中。
+        </p>
+        <p>
+            🛳️ 航空母舰：3格<br>
+            🚢 战舰：2格<br>
+            🚤 潜水艇：2格<br>
+            ⛵ 驱逐舰：1格
+        </p>
+        <p style="margin-top:10px;color:#0369a1;font-weight:bold">
+            每位玩家共有8个战舰格子。
+        </p>
+    </div>
+
+    <div class="panel">
+        <h2>📖 词语范围</h2>
+        <p>
+            Unit 2：16个词语<br>
+            Unit 3：11个词语<br>
+            总共：27个词语
+        </p>
+        <p style="margin-top:8px;color:#64748b">
+            所有词语使用完毕后会重新随机洗牌，继续挑战，不会因词语用完而中断游戏。
+        </p>
+    </div>
+
+    <button class="primary-btn" onclick="startGame()">
+        ⚓ 开始海战 START BATTLE
+    </button>
+
+</section>
+
+
+<!-- =================================
+     交接页面
+================================= -->
+
+<section id="passScreen" class="screen">
+
+    <div class="game-heading">
+        <h2>⚓ 轮到你了！</h2>
+        <p>请准备好你的下一轮挑战</p>
+    </div>
+
+    <div class="scoreboard" id="passScoreboard"></div>
+
+    <div class="pass-card">
+        <div class="pass-icon" id="passIcon">🔵</div>
+
+        <h2 id="passPlayer">学生回合</h2>
+
+        <p id="passDescription">
+            请将设备交给学生。
+            准备好后，点击按钮开始抽取词语。
+        </p>
+
+        <button class="primary-btn" onclick="beginTurn()">
+            我准备好了！开始挑战 ➜
+        </button>
+    </div>
+
+    <div class="end-actions">
+        <button class="secondary-btn" onclick="confirmRestart()">
+            🔄 重新开始游戏
+        </button>
+    </div>
+
+</section>
+
+
+<!-- =================================
+     词语问答页面
+================================= -->
+
+<section id="quizScreen" class="screen">
+
+    <div class="game-heading">
+        <h2>📚 词语挑战</h2>
+        <p>回答正确，才能发动攻击！</p>
+    </div>
+
+    <div class="scoreboard" id="quizScoreboard"></div>
+
+    <div class="turn-banner" id="quizTurnBanner">
+        🔵 学生正在挑战
+    </div>
+
+    <div class="question-card">
+        <div class="question-label">
+            YOUR VOCABULARY QUESTION
+        </div>
+
+        <div class="question-word" id="questionWord">
+            睡眠
+        </div>
+
+        <div class="question-instruction">
+            请解释这个词语的意思，或使用这个词语造句。
+            <br>
+            对方负责判断答案是否正确。
+        </div>
+    </div>
+
+    <div class="judge-text">
+        对方：请判断回答是否正确！
+    </div>
+
+    <div class="judge-buttons">
+        <button class="correct-btn" onclick="judgeAnswer(true)">
+            ✓ 回答正确！可以攻击
+        </button>
+
+        <button class="wrong-btn" onclick="judgeAnswer(false)">
+            ✕ 回答错误
+        </button>
+    </div>
+
+    <div class="feedback" id="quizFeedback"></div>
+
+    <div class="end-actions">
+        <button class="secondary-btn" onclick="confirmRestart()">
+            🔄 重新开始游戏
+        </button>
+    </div>
+
+</section>
+
+
+<!-- =================================
+     攻击棋盘页面
+================================= -->
+
+<section id="attackScreen" class="screen">
+
+    <div class="game-heading">
+        <h2>🎯 选择攻击坐标！</h2>
+        <p>点击对方海域中的一个格子发动攻击</p>
+    </div>
+
+    <div class="scoreboard" id="attackScoreboard"></div>
+
+    <div class="turn-banner" id="attackBanner">
+        🔵 学生正在攻击老师
+    </div>
+
+    <div class="board-panel">
+
+        <div class="board-title" id="boardTitle">
+            🔴 老师的海域
+        </div>
+
+        <div class="board-description">
+            战舰位置已经隐藏。选择一个坐标进行攻击！
+        </div>
+
+        <div class="board" id="attackBoard">
+        </div>
+
+        <div class="coordinates">
+            A–E：行 ｜ 1–5：列
+        </div>
+
+        <div class="legend">
+            <span>
+                <i class="legend-dot" style="background:#dff4ff"></i>
+                未攻击
+            </span>
+            <span>
+                <i class="legend-dot" style="background:#fecaca"></i>
+                HIT 击中
+            </span>
+            <span>
+                <i class="legend-dot" style="background:#dbeafe"></i>
+                MISS 未中
+            </span>
+        </div>
+
+        <div class="fleet-info" id="fleetInfo">
+            <span>🚢 剩余战舰：4艘</span>
+            <span>💥 成功击中：0格</span>
+        </div>
+
+    </div>
+
+    <div class="feedback" id="attackFeedback">
+        🎯 选择一个尚未攻击的坐标！
+    </div>
+
+    <div class="history">
+        <h3>📜 战况记录 Battle History</h3>
+        <div class="history-list" id="historyList">
+            暂无攻击记录
+        </div>
+    </div>
+
+    <div class="end-actions">
+        <button class="secondary-btn" onclick="confirmRestart()">
+            🔄 重新开始游戏
+        </button>
+    </div>
+
+</section>
+
+
+<!-- =================================
+     胜利页面
+================================= -->
+
+<section id="winScreen" class="screen">
+
+    <div class="result-card">
+
+        <div class="result-icon">🏆🚢</div>
+
+        <h2 id="winnerTitle">
+            恭喜获胜！
+        </h2>
+
+        <p id="winnerDescription">
+            你成功击沉了对方所有战舰！
+        </p>
+
+        <div class="result-stats">
+
+            <div class="result-stat">
+                <strong id="finalStudentHits">0</strong>
+                <span>学生击中</span>
+            </div>
+
+            <div class="result-stat">
+                <strong id="finalTeacherHits">0</strong>
+                <span>老师击中</span>
+            </div>
+
+            <div class="result-stat">
+                <strong id="finalQuestions">0</strong>
+                <span>已练习词语</span>
+            </div>
+
+        </div>
+
+        <button class="primary-btn" onclick="startGame()">
+            🔄 再玩一次 PLAY AGAIN
+        </button>
+
+        <p style="font-size:12px;margin-top:20px">
+            感谢参与词语海战！继续加油！
+        </p>
+
+    </div>
+
+</section>
+
+
+<footer>
+    ⚓ 词语海战 Vocabulary Battleship ⚓
+    <br>
+    Unit 2 & Unit 3 · Chinese Vocabulary Challenge
+</footer>
+
+</div>
+
+
+<script>
+
+// ============================================
+// 1. 词语库：完整27个词语
+// ============================================
+
+const vocabulary = [
+
+    // Unit 2
+    "睡眠",
+    "频率",
+    "敞开心扉",
+    "聊天",
+    "抒发",
+    "沮丧",
+    "接触",
+    "曾经",
+    "拥有",
+    "受益",
+    "测验",
+    "及格",
+    "挫折",
+    "持之以恒",
+    "基础",
+    "磨炼",
+
+    // Unit 3
+    "真挚",
+    "师傅",
+    "窍门",
+    "援手",
+    "慷慨解囊",
+    "和睦",
+    "冷漠",
+    "挑剔",
+    "开销",
+    "偶尔",
+    "弊端"
+
+];
+
+const SIZE = 5;
+const ROWS = ["A", "B", "C", "D", "E"];
+
+// 舰艇长度
+const SHIPS = [
+    { name: "航空母舰", length: 3 },
+    { name: "战舰", length: 2 },
+    { name: "潜水艇", length: 2 },
+    { name: "驱逐舰", length: 1 }
+];
+
+
+// ============================================
+// 2. 游戏状态
+// ============================================
+
+let players = [];
+
+let currentPlayer = 0;
+
+let wordDeck = [];
+let usedWords = [];
+
+let currentWord = "";
+
+let phase = "idle";
+
+let history = [];
+
+let totalQuestions = 0;
+
+
+// ============================================
+// 3. 工具函数
+// ============================================
+
+function randomShuffle(array) {
+
+    const result = [...array];
+
+    for (let i = result.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [result[i], result[j]] =
+        [result[j], result[i]];
+
+    }
+
+    return result;
+
+}
+
+
+function showScreen(id) {
+
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+}
+
+
+function otherPlayer(index) {
+
+    return index === 0 ? 1 : 0;
+
+}
+
+
+function getCoordinate(index) {
+
+    const row = Math.floor(index / SIZE);
+    const col = index % SIZE;
+
+    return ROWS[row] + (col + 1);
+
+}
+
+
+// ============================================
+// 4. 创建玩家及随机部署战舰
+// ============================================
+
+function createPlayers() {
+
+    players = [
+
+        {
+            name: "学生",
+            emoji: "🔵",
+            ships: [],
+            hits: new Set(),
+            shots: new Set(),
+            hitCount: 0
+        },
+
+        {
+            name: "老师",
+            emoji: "🔴",
+            ships: [],
+            hits: new Set(),
+            shots: new Set(),
+            hitCount: 0
+        }
+
+    ];
+
+    players.forEach(player => {
+
+        player.ships = placeShips();
+
+    });
+
+}
+
+
+// ============================================
+// 5. 战舰随机部署
+// ============================================
+
+function placeShips() {
+
+    const occupied = new Set();
+    const ships = [];
+
+    SHIPS.forEach(shipInfo => {
+
+        let placed = false;
+        let attempts = 0;
+
+        while (!placed && attempts < 5000) {
+
+            attempts++;
+
+            const horizontal = Math.random() < 0.5;
+
+            const row = Math.floor(Math.random() * SIZE);
+            const col = Math.floor(Math.random() * SIZE);
+
+            const cells = [];
+
+            for (let i = 0; i < shipInfo.length; i++) {
+
+                const r = horizontal ? row : row + i;
+                const c = horizontal ? col + i : col;
+
+                if (r >= SIZE || c >= SIZE) {
+                    break;
+                }
+
+                cells.push(r * SIZE + c);
+
+            }
+
+            if (cells.length !== shipInfo.length) {
+                continue;
+            }
+
+            // 战舰之间不重叠
+            const valid = cells.every(cell => {
+
+                return !occupied.has(cell);
+
+            });
+
+            if (!valid) {
+                continue;
+            }
+
+            cells.forEach(cell => occupied.add(cell));
+
+            ships.push({
+
+                name: shipInfo.name,
+                cells: cells,
+                sunk: false
+
+            });
+
+            placed = true;
+
+        }
+
+        if (!placed) {
+            throw new Error("无法完成战舰部署，请重新开始。");
+        }
+
+    });
+
+    return ships;
+
+}
+
+
+// ============================================
+// 6. 开始游戏
+// ============================================
+
+function startGame() {
+
+    createPlayers();
+
+    wordDeck = randomShuffle(vocabulary);
+
+    usedWords = [];
+
+    currentPlayer = 0;
+
+    currentWord = "";
+
+    history = [];
+
+    totalQuestions = 0;
+
+    phase = "pass";
+
+    showPassScreen();
+
+}
+
+
+// ============================================
+// 7. 玩家交接
+// ============================================
+
+function showPassScreen() {
+
+    phase = "pass";
+
+    const player = players[currentPlayer];
+
+    document.getElementById("passIcon").textContent =
+        player.emoji;
+
+    document.getElementById("passPlayer").textContent =
+        player.name + "的回合！";
+
+    document.getElementById("passDescription").textContent =
+        "请将设备交给" + player.name +
+        "。准备好后，点击按钮开始抽取词语并挑战对方！";
+
+    updateScoreboard("passScoreboard");
+
+    showScreen("passScreen");
+
+}
+
+
+// ============================================
+// 8. 抽取词语
+// ============================================
+
+function drawWord() {
+
+    if (wordDeck.length === 0) {
+
+        // 27个词语用完，重新洗牌
+        wordDeck = randomShuffle(vocabulary);
+
+    }
+
+    currentWord = wordDeck.pop();
+
+    usedWords.push(currentWord);
+
+    totalQuestions++;
+
+    document.getElementById("questionWord").textContent =
+        currentWord;
+
+}
+
+
+// ============================================
+// 9. 开始本回合
+// ============================================
+
+function beginTurn() {
+
+    if (phase !== "pass") return;
+
+    drawWord();
+
+    phase = "quiz";
+
+    document.getElementById("quizTurnBanner").textContent =
+        players[currentPlayer].emoji +
+        " " + players[currentPlayer].name +
+        "正在挑战词语！";
+
+    document.getElementById("quizFeedback").textContent = "";
+
+    updateScoreboard("quizScoreboard");
+
+    showScreen("quizScreen");
+
+}
+
+
+// ============================================
+// 10. 判断词语回答
+// ============================================
+
+function judgeAnswer(correct) {
+
+    if (phase !== "quiz") return;
+
+    const player = players[currentPlayer];
+
+    if (correct) {
+
+        document.getElementById("quizFeedback").textContent =
+            "🎉 回答正确！获得攻击机会！";
+
+        phase = "attack";
+
+        setTimeout(() => {
+
+            showAttackScreen();
+
+        }, 550);
+
+    } else {
+
+        document.getElementById("quizFeedback").textContent =
+            "❌ 回答错误！本回合失去攻击机会。";
+
+        history.unshift(
+            player.emoji + " " + player.name +
+            "：词语「" + currentWord + "」回答错误，失去攻击机会。"
+        );
+
+        phase = "pass";
+
+        setTimeout(() => {
+
+            currentPlayer = otherPlayer(currentPlayer);
+
+            showPassScreen();
+
+        }, 1000);
+
+    }
+
+}
+
+
+// ============================================
+// 11. 更新比分
+// ============================================
+
+function updateScoreboard(elementId) {
+
+    const element = document.getElementById(elementId);
+
+    element.innerHTML = "";
+
+    players.forEach((player, index) => {
+
+        const card = document.createElement("div");
+
+        card.className =
+            "score-card" +
+            (index === currentPlayer ? " active-player" : "");
+
+        const sunk = player.ships.filter(ship => ship.sunk).length;
+
+        card.innerHTML = `
+            <div class="score-name">
+                ${player.emoji} ${player.name}
+                ${index === currentPlayer ? " · 当前回合" : ""}
+            </div>
+            <div class="score-number">${player.hitCount}</div>
+            <div class="score-caption">
+                成功击中 · 已击沉 ${sunk}/4 艘
+            </div>
+        `;
+
+        element.appendChild(card);
+
+    });
+
+}
+
+
+// ============================================
+// 12. 显示攻击棋盘
+// ============================================
+
+function showAttackScreen() {
+
+    if (phase !== "attack") return;
+
+    const enemyIndex = otherPlayer(currentPlayer);
+
+    const enemy = players[enemyIndex];
+
+    document.getElementById("boardTitle").textContent =
+        enemy.emoji + " " + enemy.name + "的海域";
+
+    document.getElementById("attackBanner").textContent =
+        players[currentPlayer].emoji +
+        " " + players[currentPlayer].name +
+        "正在攻击" + enemy.name + "！";
+
+    document.getElementById("attackFeedback").textContent =
+        "🎯 请选择一个尚未攻击的坐标！";
+
+    updateScoreboard("attackScoreboard");
+
+    renderBoard();
+
+    updateFleetInfo();
+
+    renderHistory();
+
+    showScreen("attackScreen");
+
+}
+
+
+// ============================================
+// 13. 绘制5 × 5棋盘
+// ============================================
+
+function renderBoard() {
+
+    const board = document.getElementById("attackBoard");
+
+    board.innerHTML = "";
+
+    const enemy = players[otherPlayer(currentPlayer)];
+
+    // 左上角空格
+    const corner = document.createElement("div");
+    corner.style.aspectRatio = "1";
+    board.appendChild(corner);
+
+    // 列标题
+    for (let c = 1; c <= SIZE; c++) {
+
+        const label = document.createElement("div");
+
+        label.textContent = c;
+
+        label.style.display = "flex";
+        label.style.alignItems = "center";
+        label.style.justifyContent = "center";
+        label.style.fontWeight = "900";
+        label.style.color = "#075985";
+        label.style.fontSize = "14px";
+
+        board.appendChild(label);
+
+    }
+
+    // 行标题和格子
+    for (let r = 0; r < SIZE; r++) {
+
+        const rowLabel = document.createElement("div");
+
+        rowLabel.textContent = ROWS[r];
+
+        rowLabel.style.display = "flex";
+        rowLabel.style.alignItems = "center";
+        rowLabel.style.justifyContent = "center";
+        rowLabel.style.fontWeight = "900";
+        rowLabel.style.color = "#075985";
+
+        board.appendChild(rowLabel);
+
+        for (let c = 0; c < SIZE; c++) {
+
+            const index = r * SIZE + c;
+
+            const button = document.createElement("button");
+
+            button.className = "board-cell";
+
+            button.type = "button";
+
+            button.textContent = "🌊";
+
+            button.setAttribute(
+                "aria-label",
+                "攻击坐标 " + getCoordinate(index)
+            );
+
+            if (enemy.shots.has(index)) {
+
+                button.disabled = true;
+
+                if (enemy.hits.has(index)) {
+
+                    button.classList.add("hit");
+
+                } else {
+
+                    button.classList.add("miss");
+
+                }
+
+            } else {
+
+                button.addEventListener("click", () => {
+
+                    attack(index);
+
+                });
+
+            }
+
+            board.appendChild(button);
+
+        }
+
+    }
+
+}
+
+
+// ============================================
+// 14. 执行攻击
+// ============================================
+
+function attack(index) {
+
+    if (phase !== "attack") return;
+
+    const attacker = players[currentPlayer];
+
+    const defender = players[otherPlayer(currentPlayer)];
+
+    // 防止重复攻击
+    if (defender.shots.has(index)) return;
+
+    defender.shots.add(index);
+
+    const coordinate = getCoordinate(index);
+
+    const hit = defender.ships.some(ship => {
+
+        return ship.cells.includes(index);
+
+    });
+
+    let message = "";
+
+    if (hit) {
+
+        defender.hits.add(index);
+
+        attacker.hitCount++;
+
+        message =
+            "💥 HIT！" + coordinate + " 成功击中战舰！";
+
+        const ship = defender.ships.find(ship => {
+
+            return ship.cells.includes(index);
+
+        });
+
+        const shipSunk = ship.cells.every(cell => {
+
+            return defender.hits.has(cell);
+
+        });
+
+        if (shipSunk && !ship.sunk) {
+
+            ship.sunk = true;
+
+            message +=
+                " 🚢 " + ship.name + " 已被击沉！";
+
+        }
+
+        history.unshift(
+            attacker.emoji + " " + attacker.name +
+            " 攻击 " + coordinate +
+            "：💥 HIT！"
+        );
+
+    } else {
+
+        message =
+            "💦 MISS！" + coordinate + " 没有击中战舰！";
+
+        history.unshift(
+            attacker.emoji + " " + attacker.name +
+            " 攻击 " + coordinate +
+            "：💦 MISS！"
+        );
+
+    }
+
+    document.getElementById("attackFeedback").textContent =
+        message;
+
+    updateScoreboard("attackScoreboard");
+
+    renderBoard();
+
+    updateFleetInfo();
+
+    renderHistory();
+
+    // 检查对方是否所有战舰已被击沉
+    const allSunk = defender.ships.every(ship => ship.sunk);
+
+    if (allSunk) {
+
+        phase = "finished";
+
+        setTimeout(() => {
+
+            finishGame(currentPlayer);
+
+        }, 1100);
+
+        return;
+
+    }
+
+    // 结束当前攻击回合
+    phase = "pass";
+
+    setTimeout(() => {
+
+        currentPlayer = otherPlayer(currentPlayer);
+
+        showPassScreen();
+
+    }, 1200);
+
+}
+
+
+// ============================================
+// 15. 更新战舰信息
+// ============================================
+
+function updateFleetInfo() {
+
+    const enemy = players[otherPlayer(currentPlayer)];
+
+    const sunkCount = enemy.ships.filter(ship => ship.sunk).length;
+
+    const hitCount = enemy.hits.size;
+
+    document.getElementById("fleetInfo").innerHTML = `
+        <span>🚢 对方已击沉：${sunkCount}/4艘</span>
+        <span>💥 已击中：${hitCount}/8格</span>
+    `;
+
+}
+
+
+// ============================================
+// 16. 更新战况记录
+// ============================================
+
+function renderHistory() {
+
+    const list = document.getElementById("historyList");
+
+    if (history.length === 0) {
+
+        list.textContent = "暂无攻击记录";
+
+        return;
+
+    }
+
+    list.innerHTML = "";
+
+    history.slice(0, 12).forEach(item => {
+
+        const div = document.createElement("div");
+
+        div.textContent = item;
+
+        list.appendChild(div);
+
+    });
+
+}
+
+
+// ============================================
+// 17. 游戏胜利
+// ============================================
+
+function finishGame(winnerIndex) {
+
+    phase = "finished";
+
+    const winner = players[winnerIndex];
+
+    document.getElementById("winnerTitle").textContent =
+        "🏆 " + winner.name + "获胜！";
+
+    document.getElementById("winnerDescription").textContent =
+        "恭喜！" + winner.name +
+        "成功击沉对方全部4艘战舰！";
+
+    document.getElementById("finalStudentHits").textContent =
+        players[0].hitCount;
+
+    document.getElementById("finalTeacherHits").textContent =
+        players[1].hitCount;
+
+    document.getElementById("finalQuestions").textContent =
+        totalQuestions;
+
+    showScreen("winScreen");
+
+}
+
+
+// ============================================
+// 18. 重新开始确认
+// ============================================
+
+function confirmRestart() {
+
+    const confirmed = confirm(
+        "确定要重新开始吗？\n当前游戏进度将会清除，战舰也会重新随机部署。"
+    );
+
+    if (confirmed) {
+
+        startGame();
+
+    }
+
+}
+
+
+// ============================================
+// 19. 初始化检查
+// ============================================
+
+function validateGame() {
+
+    console.assert(
+        vocabulary.length === 27,
+        "词语数量应为27个"
+    );
+
+    console.assert(
+        new Set(vocabulary).size === 27,
+        "词语库中不能有重复词语"
+    );
+
+    console.assert(
+        SHIPS.reduce((sum, ship) => sum + ship.length, 0) === 8,
+        "每位玩家的战舰应占据8格"
+    );
+
+}
+
+validateGame();
+
+</script>
+
+</body>
+</html>
